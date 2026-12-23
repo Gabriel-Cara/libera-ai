@@ -21,6 +21,13 @@ services:
       dockerfile: apps/api/Dockerfile
     environment:
       DATABASE_URL: postgresql://libera:libera_local@db:5432/libera
+      # Valores somente para execução local.
+      JWT_SECRET: segredo-local-de-desenvolvimento
+      CPF_ENCRYPTION_KEY: bG9jYWwtZGV2LWVuY3J5cHRpb24ta2V5LTMyYnl0ZXM=
+      CPF_HASH_KEY: bG9jYWwtZGV2LWhhc2gta2V5LXdpdGgtMzItYnl0ZXM=
+      COOKIE_SECURE: "false"
+      SEED_ANALYST_PASSWORD: Analista@local123
+      SEED_CLIENT_PASSWORD: Cliente@local123
     ports:
       - "127.0.0.1:3333:3333"
     depends_on:
