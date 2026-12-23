@@ -24,6 +24,8 @@ export interface UserRepository {
   findByEmail(email: string): Promise<UserRecord | null>;
   findById(id: string): Promise<UserRecord | null>;
   listByRole(role: Role): Promise<UserRecord[]>;
+  /** Autor das mudanças automáticas; é criado no primeiro uso e não faz login. */
+  systemUser(): Promise<UserRecord>;
 }
 
 export interface PasswordHasher {

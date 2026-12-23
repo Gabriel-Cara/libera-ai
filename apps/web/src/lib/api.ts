@@ -16,8 +16,35 @@ export class ApiError extends Error {
   }
 }
 
+type SlowListener = (slow: boolean) => void;
+let slowListener: SlowListener = () => {};
+let pendingSlow = 0;
+
+/** A API gratuita hiberna; quem assina é avisado quando uma resposta demora. */
+export function onSlowResponse(listener: SlowListener) {
+  slowListener = listener;
+}
+
+async function send(url: string, init: RequestInit) {
+  let slow = false;
+  const timer = setTimeout(() => {
+    slow = true;
+    pendingSlow += 1;
+    slowListener(true);
+  }, 4000);
+  try {
+    return await fetch(url, init);
+  } finally {
+    clearTimeout(timer);
+    if (slow) {
+      pendingSlow -= 1;
+      slowListener(pendingSlow > 0);
+    }
+  }
+}
+
 export async function api<T>(path: string, body?: unknown, method = body ? 'POST' : 'GET'): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  const response = await send(`/api${path}`, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
@@ -27,7 +54,7 @@ export async function api<T>(path: string, body?: unknown, method = body ? 'POST
 
 /** Envia um arquivo como corpo da requisição. */
 export async function upload<T>(path: string, file: File): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  const response = await send(`/api${path}`, {
     method: 'POST',
     headers: { 'Content-Type': file.type || 'application/octet-stream' },
     body: file,

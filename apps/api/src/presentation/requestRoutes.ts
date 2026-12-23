@@ -83,12 +83,14 @@ export function requestRoutes(service: RequestService, session: RequestHandler):
   });
 
   // Uma rota por ação; o domínio decide se a transição e o papel são permitidos.
-  const transitionRoute = (action: 'cancel' | 'resume' | 'start-analysis' | 'request-documents' | 'reject', guard: RequestHandler[]) =>
+  const transitionRoute = (action: 'accept' | 'decline' | 'cancel' | 'resume' | 'start-analysis' | 'request-documents' | 'reject', guard: RequestHandler[]) =>
     router.post(`/requests/:id/${action}`, ...guard, async (request, response) => {
       const { note } = noteSchema.parse(request.body ?? {});
       response.json(await service.act(actor(response.locals), id(request.params.id), action, note));
     });
 
+  transitionRoute('accept', client);
+  transitionRoute('decline', client);
   transitionRoute('cancel', client);
   transitionRoute('resume', client);
   transitionRoute('start-analysis', analyst);
@@ -108,6 +110,10 @@ export function requestRoutes(service: RequestService, session: RequestHandler):
   router.patch('/requests/:id/assignee', ...analyst, async (request, response) => {
     const { assigneeId } = assigneeSchema.parse(request.body);
     response.json(await service.assign(actor(response.locals), id(request.params.id), assigneeId));
+  });
+
+  router.get('/dashboard', ...analyst, async (_request, response) => {
+    response.json(await service.dashboard());
   });
 
   router.get('/analysts', ...analyst, async (_request, response) => {

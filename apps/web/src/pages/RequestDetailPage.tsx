@@ -100,7 +100,15 @@ export function RequestDetailPage({ isAnalyst = false }: { isAnalyst?: boolean }
         </Card>
       )}
 
-      {request.proposal && <ProposalCard proposal={request.proposal} />}
+      {request.proposal && (
+        <ProposalCard
+          proposal={request.proposal}
+          status={request.status}
+          busy={busy}
+          onAccept={isAnalyst ? undefined : () => void run(() => api(`/requests/${id}/accept`, {}))}
+          onDecline={isAnalyst ? undefined : (note) => void run(() => api(`/requests/${id}/decline`, { note }))}
+        />
+      )}
 
       {isAnalyst && open && <AnalystPanel request={request} busy={busy} run={run} />}
 
@@ -206,7 +214,7 @@ export function RequestDetailPage({ isAnalyst = false }: { isAnalyst?: boolean }
         </ol>
       </Card>
 
-      {open && !isAnalyst && (
+      {open && !isAnalyst && request.status !== 'APROVADA' && (
         <Card>
           <form className="space-y-2" onSubmit={cancel}>
             <Label htmlFor="reason">Cancelar solicitação — informe o motivo</Label>

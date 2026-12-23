@@ -1,14 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
+import { SlowServerNotice } from '@/components/SlowServerNotice';
 import { api, type User } from '@/lib/api';
 import { AuthPage } from '@/pages/AuthPage';
+import { DashboardPage } from '@/pages/DashboardPage';
 import { QueuePage } from '@/pages/QueuePage';
 import { NewRequestPage } from '@/pages/NewRequestPage';
 import { RequestDetailPage } from '@/pages/RequestDetailPage';
 import { RequestsPage } from '@/pages/RequestsPage';
 
 export function App() {
+  return (
+    <>
+      <SlowServerNotice />
+      <Screens />
+    </>
+  );
+}
+
+function Screens() {
   // undefined = ainda consultando a sessão; null = sem sessão.
   const [user, setUser] = useState<User | null | undefined>(undefined);
 
@@ -42,6 +53,7 @@ export function App() {
         ) : (
           <>
             <Route path="/" element={<QueuePage />} />
+            <Route path="/indicadores" element={<DashboardPage />} />
             <Route path="/solicitacoes/:id" element={<RequestDetailPage isAnalyst />} />
           </>
         )}

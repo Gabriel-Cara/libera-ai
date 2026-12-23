@@ -1,3 +1,4 @@
+import type { DashboardItem } from '../domain/dashboard';
 import type { DocumentType } from '../domain/credit';
 import type { Modality } from '../domain/modality';
 import type { Status } from '../domain/status';
@@ -88,6 +89,9 @@ export interface RequestRepository {
   /** Grava a solicitação e o primeiro registro do histórico na mesma transação. */
   create(request: NewRequest): Promise<RequestRecord>;
   list(filter: RequestFilter): Promise<RequestRecord[]>;
+  /** Aprovadas cuja proposta venceu antes de `now`. */
+  findExpired(now: Date): Promise<RequestRecord[]>;
+  dashboardItems(): Promise<DashboardItem[]>;
   update(id: string, data: { risk?: Risk; assigneeId?: string }): Promise<void>;
   findById(id: string): Promise<RequestRecord | null>;
   /** Muda o status e grava o histórico juntos. Devolve false se a versão já mudou. */

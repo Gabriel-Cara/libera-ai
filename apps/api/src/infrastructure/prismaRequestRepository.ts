@@ -53,6 +53,33 @@ export class PrismaRequestRepository implements RequestRepository {
     return rows.map(toRecord);
   }
 
+  async findExpired(now: Date) {
+    const rows = await this.prisma.creditRequest.findMany({
+      where: { status: 'APROVADA', proposal: { expiresAt: { lt: now } } },
+      include: RELATIONS,
+    });
+    return rows.map(toRecord);
+  }
+
+  async dashboardItems() {
+    const rows = await this.prisma.creditRequest.findMany({
+      select: {
+        modality: true,
+        amountCents: true,
+        createdAt: true,
+        proposal: { select: { amountCents: true } },
+        history: { where: { to: { in: ['APROVADA', 'REPROVADA'] } }, select: { createdAt: true } },
+      },
+    });
+    return rows.map(({ modality, amountCents, createdAt, proposal, history }) => ({
+      modality,
+      requestedCents: Number(amountCents),
+      approvedCents: proposal ? Number(proposal.amountCents) : null,
+      createdAt,
+      decidedAt: history[0]?.createdAt ?? null,
+    }));
+  }
+
   async update(id: string, data: { risk?: Risk; assigneeId?: string }) {
     await this.prisma.creditRequest.update({ where: { id }, data });
   }
