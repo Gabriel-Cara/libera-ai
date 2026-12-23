@@ -1,0 +1,28 @@
+import { Prisma, PrismaClient } from '@prisma/client';
+import { AppError } from '../application/errors';
+import type { NewUser, UserRecord, UserRepository } from '../application/ports';
+
+export class PrismaUserRepository implements UserRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async create(user: NewUser): Promise<UserRecord> {
+    try {
+      return await this.prisma.user.create({ data: user });
+    } catch (error) {
+      // P2002 = violação de unicidade; o banco é quem garante, mesmo com cadastros simultâneos.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        const target = String(error.meta?.target);
+        throw new AppError(target.includes('email') ? 'EMAIL_TAKEN' : 'CPF_TAKEN');
+      }
+      throw error;
+    }
+  }
+
+  findByEmail(email: string): Promise<UserRecord | null> {
+    return this.prisma.user.findUnique({ where: { email } });
+  }
+
+  findById(id: string): Promise<UserRecord | null> {
+    return this.prisma.user.findUnique({ where: { id } });
+  }
+}
