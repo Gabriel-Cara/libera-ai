@@ -23,7 +23,8 @@ model User {
   cpfHash      String?  @unique @map("cpf_hash")
   createdAt    DateTime @default(now()) @map("created_at")
 
-  requests CreditRequest[]
+  requests CreditRequest[] @relation("client")
+  assigned CreditRequest[] @relation("assignee")
   comments Comment[]
   history  StatusHistory[]
 
@@ -60,7 +61,10 @@ enum DocumentType {
 model CreditRequest {
   id               String   @id @default(uuid()) @db.Uuid
   clientId         String   @map("client_id") @db.Uuid
-  client           User     @relation(fields: [clientId], references: [id])
+  client           User     @relation("client", fields: [clientId], references: [id])
+  assigneeId       String?  @map("assignee_id") @db.Uuid
+  assignee         User?    @relation("assignee", fields: [assigneeId], references: [id])
+  proposal         Proposal?
   modality         Modality
   amountCents      BigInt   @map("amount_cents")
   months           Int
@@ -123,4 +127,17 @@ model StatusHistory {
 
   @@index([requestId])
   @@map("status_history")
+}
+
+model Proposal {
+  requestId        String        @id @map("request_id") @db.Uuid
+  request          CreditRequest @relation(fields: [requestId], references: [id])
+  amountCents      BigInt        @map("amount_cents")
+  monthlyRateBps   Int           @map("monthly_rate_bps")
+  months           Int
+  installmentCents BigInt        @map("installment_cents")
+  createdAt        DateTime      @map("created_at")
+  expiresAt        DateTime      @map("expires_at")
+
+  @@map("proposals")
 }

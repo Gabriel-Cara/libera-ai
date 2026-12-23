@@ -22,6 +22,10 @@ export class PrismaUserRepository implements UserRepository {
     return this.prisma.user.findUnique({ where: { email } });
   }
 
+  listByRole(role: UserRecord['role']): Promise<UserRecord[]> {
+    return this.prisma.user.findMany({ where: { role }, orderBy: { name: 'asc' } });
+  }
+
   findById(id: string): Promise<UserRecord | null> {
     return this.prisma.user.findUnique({ where: { id } });
   }

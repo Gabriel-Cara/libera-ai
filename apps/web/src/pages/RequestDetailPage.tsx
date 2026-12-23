@@ -1,5 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { AnalystPanel } from '@/components/AnalystPanel';
+import { ProposalCard } from '@/components/ProposalCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -19,7 +21,7 @@ import {
   STATUS_LABELS,
 } from '@/lib/credit';
 
-export function RequestDetailPage() {
+export function RequestDetailPage({ isAnalyst = false }: { isAnalyst?: boolean }) {
   const { id } = useParams();
   const [request, setRequest] = useState<RequestDetail>();
   const [error, setError] = useState<unknown>();
@@ -53,6 +55,7 @@ export function RequestDetailPage() {
   }
 
   const open = isOpen(request.status);
+  const pending = request.status === 'PENDENTE_DOCUMENTACAO';
 
   const sendComment = (event: FormEvent) => {
     event.preventDefault();
@@ -79,6 +82,27 @@ export function RequestDetailPage() {
           {errorMessage(error)}
         </p>
       )}
+
+      {isAnalyst && (
+        <p className="text-sm text-muted-foreground">
+          {request.clientName} · CPF {request.clientCpf}
+        </p>
+      )}
+
+      {!isAnalyst && pending && (
+        <Card className="space-y-2">
+          <p className="text-sm">
+            O analista pediu documentos complementares. Envie os arquivos abaixo e confirme.
+          </p>
+          <Button disabled={busy} onClick={() => void run(() => api(`/requests/${id}/resume`, {}))}>
+            Já enviei, voltar para análise
+          </Button>
+        </Card>
+      )}
+
+      {request.proposal && <ProposalCard proposal={request.proposal} />}
+
+      {isAnalyst && open && <AnalystPanel request={request} busy={busy} run={run} />}
 
       <Card>
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
@@ -116,7 +140,7 @@ export function RequestDetailPage() {
             </li>
           ))}
         </ul>
-        {open && (
+        {open && !isAnalyst && (
           <div className="grid gap-2 sm:grid-cols-2">
             <Select
               aria-label="Tipo de documento"
@@ -182,7 +206,7 @@ export function RequestDetailPage() {
         </ol>
       </Card>
 
-      {open && (
+      {open && !isAnalyst && (
         <Card>
           <form className="space-y-2" onSubmit={cancel}>
             <Label htmlFor="reason">Cancelar solicitação — informe o motivo</Label>

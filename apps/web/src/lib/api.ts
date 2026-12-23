@@ -56,6 +56,10 @@ const MESSAGES: Record<string, string> = {
   TOO_MANY_DOCUMENTS: 'Limite de anexos atingido.',
   REQUEST_CLOSED: 'Esta solicitação já foi encerrada.',
   CONFLICT: 'A solicitação mudou. Recarregue a página.',
+  INVALID_TRANSITION: 'Esta ação não é permitida no status atual.',
+  INCOME_LIMIT_EXCEEDED: 'A parcela passa de 30% da renda. Ajuste valor, taxa ou prazo.',
+  AMOUNT_ABOVE_REQUESTED: 'O valor proposto é maior que o solicitado.',
+  MISSING_DOCUMENTS: 'Faltam o documento de identidade e o comprovante de renda.',
 };
 
 export function errorMessage(error: unknown): string {

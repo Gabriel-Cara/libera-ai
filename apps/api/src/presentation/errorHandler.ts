@@ -14,6 +14,7 @@ const STATUS: Record<AppErrorCode, number> = {
   REQUEST_CLOSED: 409,
   UNSUPPORTED_FILE: 415,
   TOO_MANY_DOCUMENTS: 422,
+  INVALID_ASSIGNEE: 422,
 };
 
 const DOMAIN_STATUS: Record<DomainErrorCode, number> = {

@@ -24,7 +24,11 @@ export function buildApp(prisma: PrismaClient) {
   const config = loadConfig();
   const tokens = jwtTokens(config.jwtSecret);
   const auth = buildAuthService(prisma);
-  const requests = new RequestService(new PrismaRequestRepository(prisma));
+  const requests = new RequestService(
+    new PrismaRequestRepository(prisma),
+    new PrismaUserRepository(prisma),
+    cpfProtector(config.cpfEncryptionKey, config.cpfHashKey),
+  );
   return createApp({
     '/auth': authRoutes(auth, tokens, config.cookieSecure),
     '/': requestRoutes(requests, authenticate(auth, tokens)),
