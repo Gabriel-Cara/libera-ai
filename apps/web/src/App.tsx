@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { Layout } from '@/components/Layout';
 import { api, type User } from '@/lib/api';
 import { AuthPage } from '@/pages/AuthPage';
 import { HomePage } from '@/pages/HomePage';
+import { NewRequestPage } from '@/pages/NewRequestPage';
+import { RequestDetailPage } from '@/pages/RequestDetailPage';
+import { RequestsPage } from '@/pages/RequestsPage';
 
 export function App() {
   // undefined = ainda consultando a sessão; null = sem sessão.
@@ -14,20 +18,32 @@ export function App() {
 
   if (user === undefined) return <p className="p-6 text-muted-foreground">Carregando…</p>;
 
-  const guest = (mode: 'login' | 'register') =>
-    user ? <Navigate to="/" replace /> : <AuthPage key={mode} mode={mode} onAuthenticated={setUser} />;
+  if (!user) {
+    return (
+      <main className="flex min-h-screen items-center justify-center p-4">
+        <Routes>
+          <Route path="/entrar" element={<AuthPage key="login" mode="login" onAuthenticated={setUser} />} />
+          <Route path="/cadastro" element={<AuthPage key="register" mode="register" onAuthenticated={setUser} />} />
+          <Route path="*" element={<Navigate to="/entrar" replace />} />
+        </Routes>
+      </main>
+    );
+  }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
+    <Layout user={user} onLogout={() => setUser(null)}>
       <Routes>
-        <Route path="/entrar" element={guest('login')} />
-        <Route path="/cadastro" element={guest('register')} />
-        <Route
-          path="/"
-          element={user ? <HomePage user={user} onLogout={() => setUser(null)} /> : <Navigate to="/entrar" replace />}
-        />
+        {user.role === 'CLIENTE' ? (
+          <>
+            <Route path="/" element={<RequestsPage />} />
+            <Route path="/solicitacoes/nova" element={<NewRequestPage />} />
+            <Route path="/solicitacoes/:id" element={<RequestDetailPage />} />
+          </>
+        ) : (
+          <Route path="/" element={<HomePage user={user} />} />
+        )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </main>
+    </Layout>
   );
 }
