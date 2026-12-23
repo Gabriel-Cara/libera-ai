@@ -23,6 +23,7 @@ export interface UserRepository {
   create(user: NewUser): Promise<UserRecord>;
   findByEmail(email: string): Promise<UserRecord | null>;
   findById(id: string): Promise<UserRecord | null>;
+  listByRole(role: Role): Promise<UserRecord[]>;
 }
 
 export interface PasswordHasher {

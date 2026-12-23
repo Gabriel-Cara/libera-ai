@@ -14,6 +14,10 @@ export const STATUS_LABELS = {
   CANCELADA: 'Cancelada',
 } as const;
 
+export const RISK_LABELS = { BAIXO: 'Baixo', MEDIO: 'Médio', ALTO: 'Alto' } as const;
+
+export type Risk = keyof typeof RISK_LABELS;
+
 export const DOCUMENT_LABELS = { IDENTIDADE: 'Documento de identidade', COMPROVANTE_RENDA: 'Comprovante de renda' } as const;
 
 export type Modality = keyof typeof MODALITY_LABELS;
@@ -35,16 +39,31 @@ export interface Simulation {
   exceedsIncomeLimit: boolean;
 }
 
+export interface Proposal {
+  amountCents: number;
+  monthlyRateBps: number;
+  months: number;
+  installmentCents: number;
+  expiresAt: string;
+}
+
 export interface CreditRequest {
   id: string;
   modality: Modality;
   amountCents: number;
   months: number;
   purpose: string;
+  /** Ausente na fila do analista. */
   incomeCents: number;
   monthlyRateBps: number;
   installmentCents: number;
   incomeAlert: boolean;
+  risk: Risk | null;
+  assigneeId: string | null;
+  assigneeName: string | null;
+  clientName: string;
+  clientCpf: string | null;
+  proposal: Proposal | null;
   status: Status;
   createdAt: string;
 }

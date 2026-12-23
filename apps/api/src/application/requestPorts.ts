@@ -22,6 +22,30 @@ export interface RequestRecord extends NewRequest {
   risk: Risk | null;
   version: number;
   createdAt: Date;
+  assigneeId: string | null;
+  assigneeName: string | null;
+  clientName: string;
+  clientCpfEncrypted: string | null;
+  proposal: ProposalRecord | null;
+}
+
+export interface ProposalRecord {
+  amountCents: number;
+  monthlyRateBps: number;
+  months: number;
+  installmentCents: number;
+  createdAt: Date;
+  expiresAt: Date;
+}
+
+export interface RequestFilter {
+  clientId?: string;
+  modality?: Modality;
+  status?: Status;
+  /** null = ainda não classificado. */
+  risk?: Risk | null;
+  minCents?: number;
+  maxCents?: number;
 }
 
 export interface HistoryEntry {
@@ -55,12 +79,16 @@ export interface StatusChange {
   to: Status;
   actorId: string;
   note: string | null;
+  /** Gravados na mesma transação da mudança de status. */
+  proposal?: ProposalRecord;
+  assigneeId?: string;
 }
 
 export interface RequestRepository {
   /** Grava a solicitação e o primeiro registro do histórico na mesma transação. */
   create(request: NewRequest): Promise<RequestRecord>;
-  listByClient(clientId: string): Promise<RequestRecord[]>;
+  list(filter: RequestFilter): Promise<RequestRecord[]>;
+  update(id: string, data: { risk?: Risk; assigneeId?: string }): Promise<void>;
   findById(id: string): Promise<RequestRecord | null>;
   /** Muda o status e grava o histórico juntos. Devolve false se a versão já mudou. */
   changeStatus(change: StatusChange): Promise<boolean>;

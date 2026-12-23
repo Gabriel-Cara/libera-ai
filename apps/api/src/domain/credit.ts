@@ -33,6 +33,10 @@ export function assertCanApprove(input: ApprovalInput): { installmentCents: numb
   return { installmentCents };
 }
 
+export function proposalExpiration(approvedAt: Date): Date {
+  return new Date(approvedAt.getTime() + PROPOSAL_VALIDITY_MS);
+}
+
 export function isProposalExpired(approvedAt: Date, now: Date): boolean {
   return now.getTime() - approvedAt.getTime() > PROPOSAL_VALIDITY_MS;
 }

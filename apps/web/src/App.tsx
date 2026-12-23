@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/Layout';
 import { api, type User } from '@/lib/api';
 import { AuthPage } from '@/pages/AuthPage';
-import { HomePage } from '@/pages/HomePage';
+import { QueuePage } from '@/pages/QueuePage';
 import { NewRequestPage } from '@/pages/NewRequestPage';
 import { RequestDetailPage } from '@/pages/RequestDetailPage';
 import { RequestsPage } from '@/pages/RequestsPage';
@@ -40,7 +40,10 @@ export function App() {
             <Route path="/solicitacoes/:id" element={<RequestDetailPage />} />
           </>
         ) : (
-          <Route path="/" element={<HomePage user={user} />} />
+          <>
+            <Route path="/" element={<QueuePage />} />
+            <Route path="/solicitacoes/:id" element={<RequestDetailPage isAnalyst />} />
+          </>
         )}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

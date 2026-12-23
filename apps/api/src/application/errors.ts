@@ -4,7 +4,8 @@ export type AppErrorCode = 'EMAIL_TAKEN' | 'CPF_TAKEN' | 'INVALID_CREDENTIALS' |
   | 'CONFLICT'
   | 'REQUEST_CLOSED'
   | 'UNSUPPORTED_FILE'
-  | 'TOO_MANY_DOCUMENTS';
+  | 'TOO_MANY_DOCUMENTS'
+  | 'INVALID_ASSIGNEE';
 
 export class AppError extends Error {
   constructor(readonly code: AppErrorCode) {
