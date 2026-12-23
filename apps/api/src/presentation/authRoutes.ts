@@ -1,13 +1,11 @@
-import { Request, Response, Router } from 'express';
+import { Response, Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import type { AuthService } from '../application/auth';
-import { AppError } from '../application/errors';
 import type { TokenService } from '../application/ports';
 import { isValidCpf } from '../domain/cpf';
 import { SESSION_SECONDS } from '../infrastructure/security';
-
-const SESSION_COOKIE = 'libera_session';
+import { authenticate, SESSION_COOKIE } from './session';
 
 const email = z.string().trim().email().max(254);
 const registerSchema = z.object({
@@ -34,12 +32,6 @@ export function authRoutes(auth: AuthService, tokens: TokenService, cookieSecure
   const startSession = (response: Response, userId: string) =>
     response.cookie(SESSION_COOKIE, tokens.sign(userId), { ...cookie, maxAge: SESSION_SECONDS * 1000 });
 
-  const currentUserId = (request: Request) => {
-    const userId = tokens.verify(request.cookies?.[SESSION_COOKIE] ?? '');
-    if (!userId) throw new AppError('UNAUTHENTICATED');
-    return userId;
-  };
-
   router.post('/register', async (request, response) => {
     const user = await auth.register(registerSchema.parse(request.body));
     startSession(response, user.id).status(201).json(user);
@@ -55,8 +47,8 @@ export function authRoutes(auth: AuthService, tokens: TokenService, cookieSecure
     response.clearCookie(SESSION_COOKIE, cookie).status(204).end();
   });
 
-  router.get('/me', async (request, response) => {
-    response.json(await auth.findPublicUser(currentUserId(request)));
+  router.get('/me', authenticate(auth, tokens), (_request, response) => {
+    response.json(response.locals.user);
   });
 
   return router;

@@ -60,3 +60,9 @@ export function transition(current: Status, action: Action, role: Role, note?: s
 
   return rule.to;
 }
+
+const FINAL_STATUSES: readonly Status[] = ['REPROVADA', 'CONTRATADA', 'CANCELADA'];
+
+export function isFinal(status: Status): boolean {
+  return FINAL_STATUSES.includes(status);
+}

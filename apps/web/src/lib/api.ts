@@ -22,6 +22,20 @@ export async function api<T>(path: string, body?: unknown, method = body ? 'POST
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
+  return parse<T>(response);
+}
+
+/** Envia um arquivo como corpo da requisição. */
+export async function upload<T>(path: string, file: File): Promise<T> {
+  const response = await fetch(`/api${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': file.type || 'application/octet-stream' },
+    body: file,
+  });
+  return parse<T>(response);
+}
+
+async function parse<T>(response: Response): Promise<T> {
   if (response.status === 204) return undefined as T;
 
   const data = await response.json().catch(() => ({}));
@@ -35,6 +49,13 @@ const MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: 'E-mail ou senha incorretos.',
   TOO_MANY_ATTEMPTS: 'Muitas tentativas. Aguarde alguns minutos.',
   INVALID_INPUT: 'Confira os campos destacados.',
+  OUT_OF_MODALITY_LIMITS: 'Valor ou prazo fora dos limites desta modalidade.',
+  NOTE_REQUIRED: 'Informe o motivo.',
+  UNSUPPORTED_FILE: 'Envie um arquivo PDF, JPG ou PNG.',
+  FILE_TOO_LARGE: 'O arquivo passa de 2 MB.',
+  TOO_MANY_DOCUMENTS: 'Limite de anexos atingido.',
+  REQUEST_CLOSED: 'Esta solicitação já foi encerrada.',
+  CONFLICT: 'A solicitação mudou. Recarregue a página.',
 };
 
 export function errorMessage(error: unknown): string {

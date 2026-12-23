@@ -23,5 +23,104 @@ model User {
   cpfHash      String?  @unique @map("cpf_hash")
   createdAt    DateTime @default(now()) @map("created_at")
 
+  requests CreditRequest[]
+  comments Comment[]
+  history  StatusHistory[]
+
   @@map("users")
+}
+
+enum Modality {
+  PESSOAL
+  CONSIGNADO
+  VEICULO
+}
+
+enum Status {
+  SOLICITADA
+  EM_ANALISE
+  PENDENTE_DOCUMENTACAO
+  APROVADA
+  REPROVADA
+  CONTRATADA
+  CANCELADA
+}
+
+enum Risk {
+  BAIXO
+  MEDIO
+  ALTO
+}
+
+enum DocumentType {
+  IDENTIDADE
+  COMPROVANTE_RENDA
+}
+
+model CreditRequest {
+  id               String   @id @default(uuid()) @db.Uuid
+  clientId         String   @map("client_id") @db.Uuid
+  client           User     @relation(fields: [clientId], references: [id])
+  modality         Modality
+  amountCents      BigInt   @map("amount_cents")
+  months           Int
+  purpose          String
+  incomeCents      BigInt   @map("income_cents")
+  monthlyRateBps   Int      @map("monthly_rate_bps")
+  installmentCents BigInt   @map("installment_cents")
+  incomeAlert      Boolean  @map("income_alert")
+  risk             Risk?
+  status           Status   @default(SOLICITADA)
+  version          Int      @default(0)
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  documents Document[]
+  comments  Comment[]
+  history   StatusHistory[]
+
+  @@index([clientId])
+  @@map("credit_requests")
+}
+
+model Document {
+  id        String        @id @default(uuid()) @db.Uuid
+  requestId String        @map("request_id") @db.Uuid
+  request   CreditRequest @relation(fields: [requestId], references: [id])
+  type      DocumentType
+  name      String
+  mime      String
+  size      Int
+  content   Bytes
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  @@index([requestId])
+  @@map("documents")
+}
+
+model Comment {
+  id        String        @id @default(uuid()) @db.Uuid
+  requestId String        @map("request_id") @db.Uuid
+  request   CreditRequest @relation(fields: [requestId], references: [id])
+  authorId  String        @map("author_id") @db.Uuid
+  author    User          @relation(fields: [authorId], references: [id])
+  text      String
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  @@index([requestId])
+  @@map("comments")
+}
+
+model StatusHistory {
+  id        Int           @id @default(autoincrement())
+  requestId String        @map("request_id") @db.Uuid
+  request   CreditRequest @relation(fields: [requestId], references: [id])
+  from      Status?       @map("from_status")
+  to        Status        @map("to_status")
+  actorId   String        @map("actor_id") @db.Uuid
+  actor     User          @relation(fields: [actorId], references: [id])
+  note      String?
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  @@index([requestId])
+  @@map("status_history")
 }

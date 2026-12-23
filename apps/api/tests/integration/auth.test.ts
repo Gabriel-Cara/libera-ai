@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import request from 'supertest';
 import { buildApp } from '../../src/main';
+import { resetDatabase } from '../support/db';
 
 const prisma = new PrismaClient();
 const app = () => buildApp(prisma);
@@ -13,7 +14,7 @@ const maria = {
 };
 
 beforeEach(async () => {
-  await prisma.user.deleteMany();
+  await resetDatabase(prisma);
 });
 
 afterAll(async () => {
