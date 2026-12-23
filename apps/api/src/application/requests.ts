@@ -66,6 +66,7 @@ export class RequestService {
 
   /** O cliente vê as próprias; o analista vê todas, sem a renda (LGPD: não é preciso na fila). */
   async list(actor: Actor, filter: RequestFilter = {}) {
+    await this.expireOverdue();
     if (actor.role === 'CLIENTE') {
       return (await this.requests.list({ clientId: actor.id })).map((request) => this.view(request));
     }
@@ -154,6 +155,26 @@ export class RequestService {
     return this.change(actor, request, 'approve', note, { proposal });
   }
 
+  // Sem agendador: as vencidas são canceladas antes de qualquer leitura ou ação.
+  private async expireOverdue() {
+    const overdue = await this.requests.findExpired(this.now());
+    if (overdue.length === 0) return;
+
+    const system = await this.users.systemUser();
+    const note = 'Proposta não aceita em 7 dias';
+    for (const request of overdue) {
+      // Se outra chamada chegou primeiro, changeStatus devolve false e não há o que fazer.
+      await this.requests.changeStatus({
+        requestId: request.id,
+        version: request.version,
+        from: request.status,
+        to: transition(request.status, 'expire', 'SISTEMA', note),
+        actorId: system.id,
+        note,
+      });
+    }
+  }
+
   private async change(
     actor: Actor,
     request: RequestRecord,
@@ -183,6 +204,7 @@ export class RequestService {
 
   // Para o cliente, solicitação de outra pessoa responde como inexistente.
   private async visibleRequest(actor: Actor, id: string): Promise<RequestRecord> {
+    await this.expireOverdue();
     const request = await this.requests.findById(id);
     if (!request || (actor.role !== 'ANALISTA' && request.clientId !== actor.id)) throw new AppError('NOT_FOUND');
     return request;

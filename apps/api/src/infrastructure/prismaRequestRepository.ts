@@ -53,6 +53,14 @@ export class PrismaRequestRepository implements RequestRepository {
     return rows.map(toRecord);
   }
 
+  async findExpired(now: Date) {
+    const rows = await this.prisma.creditRequest.findMany({
+      where: { status: 'APROVADA', proposal: { expiresAt: { lt: now } } },
+      include: RELATIONS,
+    });
+    return rows.map(toRecord);
+  }
+
   async update(id: string, data: { risk?: Risk; assigneeId?: string }) {
     await this.prisma.creditRequest.update({ where: { id }, data });
   }

@@ -26,6 +26,16 @@ export class PrismaUserRepository implements UserRepository {
     return this.prisma.user.findMany({ where: { role }, orderBy: { name: 'asc' } });
   }
 
+  systemUser(): Promise<UserRecord> {
+    const email = 'sistema@liberaai.internal';
+    return this.prisma.user.upsert({
+      where: { email },
+      update: {},
+      // '!' não é um hash válido: nenhuma senha confere.
+      create: { name: 'Sistema', email, passwordHash: '!', role: 'SISTEMA' },
+    });
+  }
+
   findById(id: string): Promise<UserRecord | null> {
     return this.prisma.user.findUnique({ where: { id } });
   }

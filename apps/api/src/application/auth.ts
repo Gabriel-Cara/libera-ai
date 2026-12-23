@@ -44,7 +44,8 @@ export class AuthService {
   }
 
   async login(email: string, password: string): Promise<PublicUser> {
-    const user = await this.users.findByEmail(email.toLowerCase());
+    const found = await this.users.findByEmail(email.toLowerCase());
+    const user = found?.role === 'SISTEMA' ? null : found;
     const matches = await this.passwords.verify(user?.passwordHash ?? (await this.decoyHash), password);
     if (!user || !matches) throw new AppError('INVALID_CREDENTIALS');
     return this.toPublic(user);

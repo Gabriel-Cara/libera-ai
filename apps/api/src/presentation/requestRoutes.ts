@@ -83,12 +83,14 @@ export function requestRoutes(service: RequestService, session: RequestHandler):
   });
 
   // Uma rota por ação; o domínio decide se a transição e o papel são permitidos.
-  const transitionRoute = (action: 'cancel' | 'resume' | 'start-analysis' | 'request-documents' | 'reject', guard: RequestHandler[]) =>
+  const transitionRoute = (action: 'accept' | 'decline' | 'cancel' | 'resume' | 'start-analysis' | 'request-documents' | 'reject', guard: RequestHandler[]) =>
     router.post(`/requests/:id/${action}`, ...guard, async (request, response) => {
       const { note } = noteSchema.parse(request.body ?? {});
       response.json(await service.act(actor(response.locals), id(request.params.id), action, note));
     });
 
+  transitionRoute('accept', client);
+  transitionRoute('decline', client);
   transitionRoute('cancel', client);
   transitionRoute('resume', client);
   transitionRoute('start-analysis', analyst);
