@@ -1,0 +1,10 @@
+{
+  "name": "libera-ai",
+  "private": true,
+  "packageManager": "pnpm@11.15.1",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build"
+  }
+}
