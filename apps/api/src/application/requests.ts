@@ -1,5 +1,6 @@
 import { maskCpf } from '../domain/cpf';
 import { assertCanApprove, DocumentType, exceedsIncomeLimit, proposalExpiration } from '../domain/credit';
+import { summarize } from '../domain/dashboard';
 import { detectFileType, MAX_DOCUMENTS_PER_REQUEST } from '../domain/document';
 import { DomainError } from '../domain/errors';
 import { assertModalityTerms, Modality, MODALITIES } from '../domain/modality';
@@ -129,6 +130,10 @@ export class RequestService {
 
   async analysts() {
     return (await this.users.listByRole('ANALISTA')).map(({ id, name }) => ({ id, name }));
+  }
+
+  async dashboard() {
+    return summarize(await this.requests.dashboardItems());
   }
 
   /** Transições sem dados além da observação. */

@@ -114,3 +114,16 @@ describe('expiração da proposta', () => {
     expect(response.status).toBe(401);
   });
 });
+
+describe('indicadores', () => {
+  it('conta a aprovada mesmo depois de vencer, só para o analista', async () => {
+    const { client, analyst, id } = await approved();
+    await expireProposal(id);
+    await client.get(`/requests/${id}`).expect(200);
+
+    const response = await analyst.get('/dashboard');
+
+    expect(response.body.total).toMatchObject({ requests: 1, approved: 1, approvedCents: 1_000_000, approvalRate: 1 });
+    expect((await client.get('/dashboard')).status).toBe(403);
+  });
+});

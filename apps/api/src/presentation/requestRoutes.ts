@@ -112,6 +112,10 @@ export function requestRoutes(service: RequestService, session: RequestHandler):
     response.json(await service.assign(actor(response.locals), id(request.params.id), assigneeId));
   });
 
+  router.get('/dashboard', ...analyst, async (_request, response) => {
+    response.json(await service.dashboard());
+  });
+
   router.get('/analysts', ...analyst, async (_request, response) => {
     response.json(await service.analysts());
   });
